@@ -94,9 +94,3 @@ Browser Library saves a screenshot automatically on any failed test, written to 
 | [`test_plan.md`](test_plan.md) | Full bug report table — every defect found, which user triggers it, and which test detects it |
 | [`ai_usage.md`](ai_usage.md) | How AI was used during development |
 
----
-
-## Development time
-
-Original Playwright suite: **2 hours 25 minutes** (2026-05-14).
-Robot Framework conversion: **1 session** (2026-05-29).
