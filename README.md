@@ -1,84 +1,69 @@
 # SauceWatch
 
-Playwright (TypeScript) end-to-end test suite for [saucedemo.com](https://www.saucedemo.com).
+Robot Framework + Browser Library end-to-end test suite for [saucedemo.com](https://www.saucedemo.com).
 
 ---
 
 ## Prerequisites
 
-- **Node.js 18 or later** — [nodejs.org](https://nodejs.org)
-- **npm** — included with Node.js
-- No `.env` file is needed. All users are defined in [`test-data/users.ts`](test-data/users.ts).
+- **Python 3.8 or later** — [python.org](https://python.org)
 
 ---
 
 ## Setup
 
-```bash
-# 1. Clone the repository
-git clone <repo-url>
-cd SauceWatch
+```powershell
+# 1. Install Robot Framework and Browser Library
+pip install -r requirements.txt
 
-# 2. Install dependencies
-npm install
-
-# 3. Install Playwright browsers
-npx playwright install
+# 2. Download Playwright browsers (run once after install)
+python -m Browser.entry init
 ```
 
 ---
 
 ## Quick start
 
-```bash
-npx playwright test --ui
+```powershell
+python -m robot tests/
 ```
 
-Runs the full suite as `standard_user` in interactive UI mode.
+Runs all 17 tests as `standard_user`. Results are written to `log.html` and `report.html` in the current directory.
 
 ---
 
 ## Running tests
 
-### Run the full suite
-```bash
-npx playwright test
+### Run a specific file
+
+```powershell
+python -m robot tests/01_login.robot
+python -m robot tests/02_checkout.robot
+python -m robot tests/03_cart.robot
+python -m robot tests/04_product_integrity.robot
+python -m robot tests/05_visual_integrity.robot
 ```
 
-### Run a specific test file
-```bash
-npx playwright test tests/01-login.spec.ts
-npx playwright test tests/02-checkout.spec.ts
-npx playwright test tests/03-cart.spec.ts
-npx playwright test tests/04-product-integrity.spec.ts
-npx playwright test tests/05-visual-integrity.spec.ts
+### Run as a specific user (Windows PowerShell)
+
+```powershell
+$env:TEST_USER="problem_user"; python -m robot tests/04_product_integrity.robot
+$env:TEST_USER="visual_user";  python -m robot tests/05_visual_integrity.robot
+$env:TEST_USER="performance_glitch_user"; python -m robot tests/
 ```
 
-### Run integrity tests as a specific user
-
-The `TEST_USER` environment variable selects which user logs in for the integrity tests.
 Valid values: `standard_user`, `locked_out_user`, `problem_user`, `visual_user`, `performance_glitch_user`.
 
-**Windows (PowerShell):**
+### Run headed (browser visible)
+
 ```powershell
-$env:TEST_USER="problem_user"; npx playwright test tests/04-product-integrity.spec.ts
-$env:TEST_USER="visual_user";  npx playwright test tests/05-visual-integrity.spec.ts
+python -m robot --variable HEADLESS:False tests/
 ```
 
-**macOS / Linux:**
-```bash
-TEST_USER=problem_user npx playwright test tests/04-product-integrity.spec.ts
-TEST_USER=visual_user  npx playwright test tests/05-visual-integrity.spec.ts
-```
+### Run in slow motion
 
-### Open the interactive UI
-```bash
-npx playwright test --ui
-```
-
-### View the HTML report
-```bash
-npx playwright show-report
+```powershell
+python -m robot --variable HEADLESS:False --variable SLOWMO:1000 tests/
 ```
 
 ---
@@ -87,15 +72,17 @@ npx playwright show-report
 
 | Test file | User | Expected outcome |
 |---|---|---|
-| `01-login.spec.ts` | `standard_user` / `locked_out_user` | All pass |
-| `02-checkout.spec.ts` | `standard_user` | All pass |
-| `03-cart.spec.ts` | `standard_user` | All pass |
-| `04-product-integrity.spec.ts` | `problem_user` | Fails — exposes image and data bugs |
-| `05-visual-integrity.spec.ts` | `visual_user` | Fails — exposes price mutation, cart icon displacement, and burger icon rotation bugs |
+| `01_login.robot` | `standard_user` / `locked_out_user` | All pass |
+| `02_checkout.robot` | `standard_user` | All pass |
+| `03_cart.robot` | `standard_user` | All pass |
+| `04_product_integrity.robot` | `standard_user` | 2 fail — code artefacts in product data affect all users |
+| `04_product_integrity.robot` | `problem_user` | More failures — exposes image and button bugs |
+| `05_visual_integrity.robot` | `visual_user` | Fails — exposes price mutation, cart icon displacement, and burger icon rotation bugs |
+| Any file | `performance_glitch_user` | Fails — login exceeds the 5 s `timeout` set in `common.resource`, exposing a slow-login performance bug |
 
-| Any test file | `performance_glitch_user` | Fails — login exceeds the 5 s `actionTimeout` set in `playwright.config.ts`, exposing a slow-login performance bug |
+### Screenshots on failure
 
-Failing tests for buggy users are **intentional** — a failing test is a bug report. See [`test_plan.md`](test_plan.md) for the full bug table.
+Browser Library saves a screenshot automatically on any failed test, written to the current directory alongside `log.html`.
 
 ---
 
@@ -111,4 +98,5 @@ Failing tests for buggy users are **intentional** — a failing test is a bug re
 
 ## Development time
 
-Total time from first commit to finished suite: **2 hours 25 minutes** (2026-05-14).
+Original Playwright suite: **2 hours 25 minutes** (2026-05-14).
+Robot Framework conversion: **1 session** (2026-05-29).

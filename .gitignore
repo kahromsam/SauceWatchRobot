@@ -1,3 +1,14 @@
 node_modules/
 playwright-report/
 test-results/
+
+# Robot Framework output
+browser/
+log.html
+output.xml
+report.html
+playwright-log.txt
+*.png
+
+# Claude Code
+.claude/

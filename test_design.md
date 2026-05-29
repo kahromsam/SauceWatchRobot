@@ -4,17 +4,17 @@
 
 | Area | Test file | User |
 |---|---|---|
-| Login — happy path and locked-out error | `login.spec.ts` | `standard_user`, `locked_out_user` |
-| Full checkout — button states, form validation, order confirmation | `checkout.spec.ts` | `standard_user` |
-| Cart — persistence across sorting and navigation, item removal | `cart.spec.ts` | `standard_user` |
-| Product data — image uniqueness, text integrity, layout | `product-integrity.spec.ts` | `problem_user` |
-| Visual stability — price consistency, navigation chrome | `visual-integrity.spec.ts` | `visual_user` |
+| Login — happy path and locked-out error | `01_login.robot` | `standard_user`, `locked_out_user` |
+| Full checkout — form validation, order confirmation | `02_checkout.robot` | `standard_user` |
+| Cart — persistence across sorting and navigation, item removal | `03_cart.robot` | `standard_user` |
+| Product data — image uniqueness, text integrity, layout | `04_product_integrity.robot` | `problem_user` |
+| Visual stability — price consistency, navigation chrome | `05_visual_integrity.robot` | `visual_user` |
 
 ## Why these areas
 
 **Login** is the entry point for every user flow. A broken login blocks everything downstream, so it is the highest-value single test.
 
-**Checkout** covers the revenue-critical path end to end. It also verifies interactive button state changes (Add → Remove → Add) and server-side form validation, which are common regression points.
+**Checkout** covers the revenue-critical path end to end. It also verifies interactive button state changes and server-side form validation, which are common regression points.
 
 **Cart** verifies that client-side state is not silently reset by unrelated actions (sorting, external navigation). Silent cart loss is a high-severity UX bug that is easy to miss without explicit cross-navigation assertions.
 
@@ -24,9 +24,9 @@
 
 ## How the suite is structured
 
-- **Page Object Model** — all selectors and interactions live in `pages/`. Tests never touch raw locators.
-- **Custom fixtures** (`fixtures/fixtures.ts`) — inject page object instances into every test. Login is performed in each test's `beforeEach` so the acting user is visible at a glance.
-- **`TEST_USER` env var** — integrity tests read `process.env.TEST_USER` via `getActiveUser()`, making it possible to run the same test file against any user from the command line without touching code.
-- **No fixed sleeps** — every wait is driven by Playwright's built-in retry-until mechanisms (`toBeVisible`, `toHaveText`, `toHaveURL`).
-- **`actionTimeout: 5000`** — deliberately low. `performance_glitch_user` exceeds this on login, which surfaces the slow-response bug as a timeout failure rather than a slow-but-passing test.
+- **Keyword-driven resource files** — all selectors and interactions live in `resources/`. Tests never touch raw locators directly.
+- **`common.resource`** — imports Browser Library, defines suite/test setup and teardown. Login is performed in each test's setup keyword so the acting user is visible at a glance.
+- **`TEST_USER` env var** — integrity tests read the env var via `Get Environment Variable    TEST_USER    default=standard_user` in the suite setup, making it possible to run the same test file against any user from the command line without touching code.
+- **No fixed sleeps** — every wait is driven by Browser Library's built-in retry mechanisms (`Wait For Elements State`, `Get Text` with assertion operators).
+- **`timeout=5s`** — set on the Browser Library import in `common.resource`. Deliberately low: `performance_glitch_user` exceeds this on login, which surfaces the slow-response bug as a timeout failure rather than a slow-but-passing test.
 - **Failing tests = bug reports** — tests for `problem_user` and `visual_user` are written against a healthy-site contract. A test failure is a structured, reproducible bug report, not a test error.
